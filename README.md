@@ -4,6 +4,7 @@ This repository contains a viewer application for the Art Blocks On-Chain Genera
 
 You can interact with the application here:
 
+- On chain (Ethereum, via ABX FS): [https://1-2380ecc56b74eccb52f6aeac7590024c9e7fe8fe-1.abxfs.app/](https://1-2380ecc56b74eccb52f6aeac7590024c9e7fe8fe-1.abxfs.app/)
 - Hosted: [https://artblocks.io/onchain/generator](https://artblocks.io/onchain/generator)
 - Decentralized: [https://ipfs.io/ipns/onchain-generator.artblocks.io](https://ipfs.io/ipns/onchain-generator.artblocks.io)
 
@@ -34,7 +35,25 @@ To view an Art Blocks artwork directly, navigate to `http://localhost:5173/on-ch
 
 ## Hosting
 
-The application is hosted on centralized servers as well as on the decentralized IPFS network.
+The application is stored on Ethereum with ABX FS, and is also hosted on centralized servers and on the decentralized IPFS network.
+
+### On Ethereum, with ABX FS
+
+The viewer is stored on Ethereum with [ABX FS](https://fs.abx.io), as project 1 of the Art Blocks org. Every file is read from the chain. The abxfs.app gateway only delivers the files, and anyone can [run their own gateway](https://docs.fs.abx.io/docs/using-abxfs/run-a-gateway).
+
+- Live: [https://1-2380ecc56b74eccb52f6aeac7590024c9e7fe8fe-1.abxfs.app/](https://1-2380ecc56b74eccb52f6aeac7590024c9e7fe8fe-1.abxfs.app/)
+- Project page: [https://fs.abx.io/projects/1/0x2380ecc56b74eccb52f6aeac7590024c9e7fe8fe/1](https://fs.abx.io/projects/1/0x2380ecc56b74eccb52f6aeac7590024c9e7fe8fe/1)
+- Org `0x2380ecc56b74eccb52f6aeac7590024c9e7fe8fe`, project `1`
+- Version 1: root `0x9eb1126e77d10d2fc41b5aaabbd6239c78dab85e27b91ff27f0c8c21f4c83000`
+
+The deployed site is a production build of this repository, made with `VITE_JSON_RPC_PROVIDER_URL` set to the same endpoint as the hosted site. To check a build against the version on chain:
+
+```
+npm run build
+npx -p @artblocks/abxfs-cli abxfs diff dist --chain ethereum --org 0x2380ecc56b74eccb52f6aeac7590024c9e7fe8fe --project-id 1 --codec gzip
+```
+
+The project's owner publishes a new version with `abxfs update dist`, using the same `--chain`, `--org`, `--project-id` and `--codec` options.
 
 ### Pin the On-Chain Generator
 

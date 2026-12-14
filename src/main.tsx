@@ -2,8 +2,6 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import "./assets/fonts/FoundersGrotesk-Regular.ttf";
-import "./assets/fonts/FoundersGrotesk-Medium.ttf";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
