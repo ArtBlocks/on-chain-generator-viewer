@@ -7,6 +7,7 @@ import { useShallow } from "zustand/react/shallow";
 import { GenArt721GeneratorV0Abi } from "./abis/GenArt721GeneratorV0Abi";
 import { TokenForm } from "./components/TokenForm";
 import { useIdle } from "./hooks/useIdle";
+import { withIpfsGatewayFallback } from "./lib/ipfsGatewayFallback";
 import { cn } from "./lib/utils";
 import { usePublicClientStore } from "./stores/publicClientStore";
 import { useTokenFormStore } from "./stores/tokenFormStore";
@@ -96,7 +97,7 @@ function App() {
 
         // Check if aborted before setting state
         if (isActiveRequest) {
-          setDataHtml(data);
+          setDataHtml(withIpfsGatewayFallback(data));
           setError(null);
           setLoading(false);
         }
