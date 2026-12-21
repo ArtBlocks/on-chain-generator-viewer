@@ -126,6 +126,11 @@ export const GenArt721GeneratorV0Abi = [
         name: "hasOffChainFlexDepRegDependencies",
         type: "bool",
       },
+      {
+        internalType: "uint8",
+        name: "offChainContent",
+        type: "uint8",
+      },
     ],
     stateMutability: "view",
     type: "function",
