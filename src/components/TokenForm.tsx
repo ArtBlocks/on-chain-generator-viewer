@@ -307,6 +307,11 @@ export function ContractSelect({
   );
 }
 
+function joinIssues(issues: string[]): string {
+  if (issues.length <= 1) return issues.join("");
+  return `${issues.slice(0, -1).join(", ")} and ${issues[issues.length - 1]}`;
+}
+
 function OnChainDetails({ className }: { className?: string }) {
   const projectOnChainStatus = useTokenFormStore(
     (state) => state.projectOnChainStatus
@@ -320,16 +325,18 @@ function OnChainDetails({ className }: { className?: string }) {
     dependencyFullyOnChain,
     injectsDecentralizedStorageNetworkAssets,
     hasOffChainFlexDepRegDependencies,
+    offChainContent,
   } = projectOnChainStatus;
 
   const fullyOnChain =
     dependencyFullyOnChain &&
     !injectsDecentralizedStorageNetworkAssets &&
-    !hasOffChainFlexDepRegDependencies;
+    !hasOffChainFlexDepRegDependencies &&
+    offChainContent === 0;
 
   let message = "";
   if (fullyOnChain) {
-    message = "All components of this artwork are stored fully on-chain.";
+    message = "This artwork's code, library and assets are stored on-chain.";
   } else {
     const issues: string[] = [];
 
@@ -343,7 +350,18 @@ function OnChainDetails({ className }: { className?: string }) {
       );
     }
 
-    message = `This artwork ${issues.join(" and ")}.`;
+    // recorded in the dependency registry after reviewing a rendered token
+    if (offChainContent & 1) {
+      issues.push("loads files from IPFS or Arweave in its own script");
+    }
+    if (offChainContent & 2) {
+      issues.push("loads content from web servers");
+    }
+    if (offChainContent & 4) {
+      issues.push("reads live data, such as blockchain state, by design");
+    }
+
+    message = `This artwork ${joinIssues(issues)}.`;
   }
 
   return (

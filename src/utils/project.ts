@@ -1,28 +1,92 @@
-import { Hex, PublicClient } from "viem";
+import {
+  Hex,
+  PublicClient,
+  decodeFunctionResult,
+  encodeFunctionData,
+  size,
+} from "viem";
 import { CoreDeployment } from "@/deployments/cores";
 import { dependencyRegistryAddress, generatorAddress } from "./env";
 import { GenArt721GeneratorV0Abi } from "@/abis/GenArt721GeneratorV0Abi";
+
+export type ProjectOnChainStatus = {
+  dependencyFullyOnChain: boolean;
+  injectsDecentralizedStorageNetworkAssets: boolean;
+  hasOffChainFlexDepRegDependencies: boolean;
+  /**
+   * Content the project loads from off chain when it renders, beyond its library and Flex
+   * assets, as recorded in the dependency registry: 1 IPFS or Arweave content it does not
+   * declare, 2 other web hosts, 4 live data by design. Zero when none is recorded.
+   */
+  offChainContent: number;
+};
+
+// getOnChainStatus as generators before the offChainContent field return it
+const LEGACY_GET_ON_CHAIN_STATUS_ABI = [
+  {
+    inputs: [
+      { internalType: "address", name: "coreContract", type: "address" },
+      { internalType: "uint256", name: "projectId", type: "uint256" },
+    ],
+    name: "getOnChainStatus",
+    outputs: [
+      { internalType: "bool", name: "dependencyFullyOnChain", type: "bool" },
+      {
+        internalType: "bool",
+        name: "injectsDecentralizedStorageNetworkAssets",
+        type: "bool",
+      },
+      {
+        internalType: "bool",
+        name: "hasOffChainFlexDepRegDependencies",
+        type: "bool",
+      },
+    ],
+    stateMutability: "view",
+    type: "function",
+  },
+] as const;
 
 export async function getProjectOnChainStatus(
   publicClient: PublicClient,
   deployment: CoreDeployment,
   projectId: number
-): Promise<{
-  dependencyFullyOnChain: boolean;
-  injectsDecentralizedStorageNetworkAssets: boolean;
-  hasOffChainFlexDepRegDependencies: boolean;
-}> {
-  const onChainStatus = await publicClient.readContract({
-    address: generatorAddress,
+): Promise<ProjectOnChainStatus> {
+  const { data } = await publicClient.call({
+    to: generatorAddress,
+    data: encodeFunctionData({
+      abi: GenArt721GeneratorV0Abi,
+      functionName: "getOnChainStatus",
+      args: [deployment.address, BigInt(projectId)],
+    }),
+  });
+  if (!data) {
+    throw new Error("getOnChainStatus returned no data");
+  }
+  // a generator that predates offChainContent returns three fields
+  if (size(data) < 128) {
+    const legacy = decodeFunctionResult({
+      abi: LEGACY_GET_ON_CHAIN_STATUS_ABI,
+      functionName: "getOnChainStatus",
+      data,
+    });
+    return {
+      dependencyFullyOnChain: legacy[0],
+      injectsDecentralizedStorageNetworkAssets: legacy[1],
+      hasOffChainFlexDepRegDependencies: legacy[2],
+      offChainContent: 0,
+    };
+  }
+  const onChainStatus = decodeFunctionResult({
     abi: GenArt721GeneratorV0Abi,
     functionName: "getOnChainStatus",
-    args: [deployment.address, BigInt(projectId)],
+    data,
   });
-
   return {
     dependencyFullyOnChain: onChainStatus[0],
     injectsDecentralizedStorageNetworkAssets: onChainStatus[1],
     hasOffChainFlexDepRegDependencies: onChainStatus[2],
+    offChainContent: onChainStatus[3],
   };
 }
 

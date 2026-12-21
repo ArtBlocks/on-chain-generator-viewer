@@ -4,6 +4,7 @@ import {
   getProjectInvocations,
   getSupportedCoreContracts,
   getProjectOnChainStatus,
+  ProjectOnChainStatus,
 } from "@/utils/project";
 import { networkCoreDeployments } from "@/utils/env";
 import { usePublicClientStore } from "./publicClientStore";
@@ -52,11 +53,7 @@ interface TokenState {
     invocations: boolean;
   };
   supportedContractDeployments: CoreDeployment[];
-  projectOnChainStatus: {
-    dependencyFullyOnChain: boolean;
-    injectsDecentralizedStorageNetworkAssets: boolean;
-    hasOffChainFlexDepRegDependencies: boolean;
-  } | null;
+  projectOnChainStatus: ProjectOnChainStatus | null;
   // Actions
   setContractAddress: (address: string) => Promise<void>;
   setProjectId: (id: number) => Promise<void>;
